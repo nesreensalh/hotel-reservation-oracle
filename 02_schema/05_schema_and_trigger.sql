@@ -1,6 +1,7 @@
 -- 05_schema_and_trigger.sql
--- Parts (b) and (k): tables, sequences, reference data, log table and trigger
--- Run as USER1
+-- Parts (b) and (k). Run as USER1.
+-- Additions to the original schema: Rooms.RoomNumber (UNIQUE), the sequences,
+-- the Reservations_LOG table and the extra constraints.
 
 -- sequences
 CREATE SEQUENCE seq_room_id        START WITH 1 INCREMENT BY 1 NOCACHE;
@@ -16,6 +17,7 @@ CREATE TABLE Rooms (
   Floor       NUMBER(3)     CONSTRAINT nn_rooms_floor  NOT NULL,
   Price       NUMBER(10,2)  CONSTRAINT nn_rooms_price  NOT NULL,
   CONSTRAINT uq_rooms_number UNIQUE (RoomNumber),
+  CONSTRAINT ck_rooms_type   CHECK (RoomType IN ('SINGLE','DOUBLE','SUITE')),
   CONSTRAINT ck_rooms_floor  CHECK (Floor >= 0),
   CONSTRAINT ck_rooms_price  CHECK (Price > 0)
 );
@@ -35,8 +37,8 @@ CREATE TABLE Reservations (
   CheckOutDate   DATE          CONSTRAINT nn_res_out   NOT NULL,
   Cost           NUMBER(10,2)  CONSTRAINT nn_res_cost  NOT NULL,
   Status         VARCHAR2(10)  DEFAULT 'CONFIRMED' CONSTRAINT nn_res_status NOT NULL,
-  CONSTRAINT fk_res_room  FOREIGN KEY (RoomID)  REFERENCES Rooms(RoomID),
-  CONSTRAINT fk_res_guest FOREIGN KEY (GuestID) REFERENCES Guests(GuestID),
+  CONSTRAINT fk_res_room   FOREIGN KEY (RoomID)  REFERENCES Rooms(RoomID),
+  CONSTRAINT fk_res_guest  FOREIGN KEY (GuestID) REFERENCES Guests(GuestID),
   CONSTRAINT ck_res_dates  CHECK (CheckOutDate > CheckInDate),
   CONSTRAINT ck_res_cost   CHECK (Cost > 0),
   CONSTRAINT ck_res_status CHECK (Status IN ('CONFIRMED','COMPLETED','CANCELLED'))
@@ -50,7 +52,7 @@ CREATE TABLE Reservations_LOG (
   CONSTRAINT ck_log_action CHECK (ActionType IN ('INSERT','UPDATE'))
 );
 
--- trigger (created before the data so every insert/update is logged)
+-- trigger
 CREATE OR REPLACE TRIGGER trg_reservations_log
 AFTER INSERT OR UPDATE ON Reservations
 FOR EACH ROW
@@ -65,40 +67,40 @@ BEGIN
 END;
 /
 
--- reference data
-INSERT INTO Rooms VALUES (seq_room_id.NEXTVAL, '101', 'SINGLE', 1,  800);
-INSERT INTO Rooms VALUES (seq_room_id.NEXTVAL, '102', 'SINGLE', 1,  850);
-INSERT INTO Rooms VALUES (seq_room_id.NEXTVAL, '201', 'DOUBLE', 2, 1200);
-INSERT INTO Rooms VALUES (seq_room_id.NEXTVAL, '202', 'DOUBLE', 2, 1300);
-INSERT INTO Rooms VALUES (seq_room_id.NEXTVAL, '301', 'SUITE',  3, 2500);
-INSERT INTO Rooms VALUES (seq_room_id.NEXTVAL, '302', 'SUITE',  3, 3000);
+-- rooms
+INSERT INTO Rooms (RoomID, RoomNumber, RoomType, Floor, Price) VALUES (seq_room_id.NEXTVAL, '101', 'SINGLE', 1,  800);
+INSERT INTO Rooms (RoomID, RoomNumber, RoomType, Floor, Price) VALUES (seq_room_id.NEXTVAL, '102', 'SINGLE', 1,  850);
+INSERT INTO Rooms (RoomID, RoomNumber, RoomType, Floor, Price) VALUES (seq_room_id.NEXTVAL, '201', 'DOUBLE', 2, 1200);
+INSERT INTO Rooms (RoomID, RoomNumber, RoomType, Floor, Price) VALUES (seq_room_id.NEXTVAL, '202', 'DOUBLE', 2, 1300);
+INSERT INTO Rooms (RoomID, RoomNumber, RoomType, Floor, Price) VALUES (seq_room_id.NEXTVAL, '301', 'SUITE',  3, 2500);
+INSERT INTO Rooms (RoomID, RoomNumber, RoomType, Floor, Price) VALUES (seq_room_id.NEXTVAL, '302', 'SUITE',  3, 3000);
 
-INSERT INTO Guests VALUES (seq_guest_id.NEXTVAL, 'Ahmed Hassan',    '01012345678');
-INSERT INTO Guests VALUES (seq_guest_id.NEXTVAL, 'Mona Ali',        '01123456789');
-INSERT INTO Guests VALUES (seq_guest_id.NEXTVAL, 'Omar Khaled',     '01234567890');
-INSERT INTO Guests VALUES (seq_guest_id.NEXTVAL, 'Sara Mahmoud',    '01545678901');
-INSERT INTO Guests VALUES (seq_guest_id.NEXTVAL, 'Youssef Ibrahim', '01056789012');
-INSERT INTO Guests VALUES (seq_guest_id.NEXTVAL, 'Laila Samir',     '01167890123');
+-- guests
+INSERT INTO Guests (GuestID, Name, Phone) VALUES (seq_guest_id.NEXTVAL, 'Ahmed Hassan',    '01012345678');
+INSERT INTO Guests (GuestID, Name, Phone) VALUES (seq_guest_id.NEXTVAL, 'Mona Ali',        '01123456789');
+INSERT INTO Guests (GuestID, Name, Phone) VALUES (seq_guest_id.NEXTVAL, 'Omar Khaled',     '01234567890');
+INSERT INTO Guests (GuestID, Name, Phone) VALUES (seq_guest_id.NEXTVAL, 'Sara Mahmoud',    '01545678901');
+INSERT INTO Guests (GuestID, Name, Phone) VALUES (seq_guest_id.NEXTVAL, 'Youssef Ibrahim', '01056789012');
+INSERT INTO Guests (GuestID, Name, Phone) VALUES (seq_guest_id.NEXTVAL, 'Laila Samir',     '01167890123');
 
--- past reservations (cost = nights * price)
+-- old reservations (cost = nights * price)
 INSERT INTO Reservations (ReservationID, RoomID, GuestID, CheckInDate, CheckOutDate, Cost, Status)
-VALUES (seq_reservation_id.NEXTVAL, 1, 1, TO_DATE('2026-10-01','YYYY-MM-DD'), TO_DATE('2026-10-04','YYYY-MM-DD'), 3*800, 'COMPLETED');
+SELECT seq_reservation_id.NEXTVAL, r.RoomID, g.GuestID,
+       DATE '2026-10-01', DATE '2026-10-04', (DATE '2026-10-04' - DATE '2026-10-01') * r.Price, 'COMPLETED'
+FROM   Rooms r, Guests g WHERE r.RoomNumber = '101' AND g.Phone = '01012345678';
+
 INSERT INTO Reservations (ReservationID, RoomID, GuestID, CheckInDate, CheckOutDate, Cost, Status)
-VALUES (seq_reservation_id.NEXTVAL, 3, 2, TO_DATE('2026-10-10','YYYY-MM-DD'), TO_DATE('2026-10-12','YYYY-MM-DD'), 2*1200, 'COMPLETED');
+SELECT seq_reservation_id.NEXTVAL, r.RoomID, g.GuestID,
+       DATE '2026-10-10', DATE '2026-10-12', (DATE '2026-10-12' - DATE '2026-10-10') * r.Price, 'COMPLETED'
+FROM   Rooms r, Guests g WHERE r.RoomNumber = '201' AND g.Phone = '01123456789';
+
 INSERT INTO Reservations (ReservationID, RoomID, GuestID, CheckInDate, CheckOutDate, Cost, Status)
-VALUES (seq_reservation_id.NEXTVAL, 5, 3, TO_DATE('2026-10-20','YYYY-MM-DD'), TO_DATE('2026-10-22','YYYY-MM-DD'), 2*2500, 'CANCELLED');
+SELECT seq_reservation_id.NEXTVAL, r.RoomID, g.GuestID,
+       DATE '2026-10-20', DATE '2026-10-22', (DATE '2026-10-22' - DATE '2026-10-20') * r.Price, 'CANCELLED'
+FROM   Rooms r, Guests g WHERE r.RoomNumber = '301' AND g.Phone = '01234567890';
 COMMIT;
 
--- privileges for USER2
-GRANT SELECT ON Rooms            TO USER2 WITH GRANT OPTION;
-GRANT SELECT ON Guests           TO USER2;
-GRANT SELECT ON Reservations     TO USER2;
-GRANT SELECT ON Reservations_LOG TO USER2;
-GRANT INSERT, UPDATE ON Reservations TO USER2;
-GRANT UPDATE ON Rooms            TO USER2;
-GRANT SELECT ON seq_reservation_id TO USER2;
-
--- checks for part (b)
+-- checks
 SELECT table_name FROM user_tables ORDER BY table_name;
 SELECT sequence_name FROM user_sequences ORDER BY sequence_name;
 SELECT table_name, constraint_name, constraint_type, search_condition
@@ -108,14 +110,3 @@ ORDER  BY table_name, constraint_type;
 SELECT * FROM Rooms ORDER BY RoomID;
 SELECT * FROM Guests ORDER BY GuestID;
 SELECT * FROM Reservations ORDER BY ReservationID;
-
--- part (k) demonstration: one insert and one update
-INSERT INTO Reservations (ReservationID, RoomID, GuestID, CheckInDate, CheckOutDate, Cost, Status)
-VALUES (seq_reservation_id.NEXTVAL, 6, 4, TO_DATE('2027-01-10','YYYY-MM-DD'), TO_DATE('2027-01-13','YYYY-MM-DD'), 3*3000, 'CONFIRMED');
-
-UPDATE Reservations
-SET    Status = 'COMPLETED'
-WHERE  RoomID = 6 AND CheckInDate = TO_DATE('2027-01-10','YYYY-MM-DD');
-COMMIT;
-
-SELECT * FROM Reservations_LOG ORDER BY LogID;

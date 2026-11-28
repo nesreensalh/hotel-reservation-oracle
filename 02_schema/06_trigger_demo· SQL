@@ -1,5 +1,5 @@
 -- 06_trigger_demo.sql : part (k) demo
--- Run as USER1 after USER2 has inserted his rows (07_user2_inserts)
+-- Run as USER1 after USER2 has inserted his rows 
 
 -- new insert
 INSERT INTO Reservations (ReservationID, RoomID, GuestID, CheckInDate, CheckOutDate, Cost, Status)

@@ -1,4 +1,4 @@
--- 05_schema_and_trigger.sql
+-- 06_schema_and_trigger.sql
 -- Parts (b) and (k). Run as USER1.
 -- Additions to the original schema: Rooms.RoomNumber (UNIQUE), the sequences,
 -- the Reservations_LOG table and the extra constraints.

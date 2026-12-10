@@ -1,4 +1,4 @@
--- 06_trigger_demo.sql : part (k) demo
+-- 07_trigger_demo.sql : part (k) demo
 -- Run as USER1 after USER2 has inserted his rows 
 
 -- new insert

@@ -1,4 +1,4 @@
--- 03_functions.sql : creates three functions for the hotel reservation system
+-- 09_functions.sql : creates three functions for the hotel reservation system
 -- Run as: USER1 on FREEPDB1
 
 

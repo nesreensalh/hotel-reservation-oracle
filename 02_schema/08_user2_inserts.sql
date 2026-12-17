@@ -1,4 +1,4 @@
--- 07_user2_inserts.sql : USER2 inserts 5 rows into Reservations
+-- 08_user2_inserts.sql : USER2 inserts 5 rows into Reservations
 -- Run as: USER2 on FREEPDB1
 
 

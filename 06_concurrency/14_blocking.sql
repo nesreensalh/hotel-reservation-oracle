@@ -1,4 +1,3 @@
--- Project 7: Hotel Reservation System
 -- 14_blocking.sql : demonstrates a blocking scenario (part i)
 -- Run this file step by step across three separate SQL Developer sessions:
 -- USER1, USER2, and MANAGER_USER (or SYS).
@@ -28,10 +27,10 @@ WHERE  reservationid = 1;
 --   - USER2: the waiter (blocking_session = USER1's SID)
 --   - EVENT for USER2: 'enq: TX - row lock contention'
 SELECT s.username,
-       s.sid,
-       s.serial#,
-       s.event,
-       s.blocking_session
+        s.sid,
+        s.serial#,
+        s.event,
+        s.blocking_session
 FROM   v$session s
 WHERE  s.username IN ('USER1', 'USER2')
 ORDER  BY s.sid;

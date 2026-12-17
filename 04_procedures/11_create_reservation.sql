@@ -1,7 +1,5 @@
--- Project 7: Hotel Reservation System
 -- 11_create_reservation.sql : creates the CREATE_RESERVATION stored procedure (part e)
 -- Run as: USER1 on FREEPDB1
-
 
 
 -- Stored Procedure: CREATE_RESERVATION

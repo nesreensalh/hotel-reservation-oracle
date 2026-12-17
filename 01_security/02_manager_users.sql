@@ -11,7 +11,7 @@ GRANT CREATE SESSION TO USER1 WITH ADMIN OPTION;
 -- Privileges to build project objects.
 -- Granted directly (not via a role) because PL/SQL ignores role privileges
 GRANT CREATE TABLE, CREATE SEQUENCE, CREATE VIEW,
-      CREATE PROCEDURE, CREATE TRIGGER TO USER1;
+        CREATE PROCEDURE, CREATE TRIGGER TO USER1;
 
 -- Storage quota on the USERS tablespace.
 ALTER USER USER1 QUOTA UNLIMITED ON USERS;

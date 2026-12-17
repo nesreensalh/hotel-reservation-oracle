@@ -1,4 +1,3 @@
--- Project 7: Hotel Reservation System
 -- 15_deadlock.sql : demonstrates a deadlock scenario (part j)
 -- Run this file step by step across two separate SQL Developer sessions:
 -- USER1 and USER2.
